@@ -36,7 +36,12 @@ def densite(lat: float, lon: float, alt: float, date: str):
     resultat = pymsis.calculate(d, lon, lat, alt)
     rho = float(resultat[0, pymsis.Variable.MASS_DENSITY])
 
-    return {"densite_kg_m3": rho, "alt_km": alt, "date": date}
+    resultat_calme = pymsis.calculate(d, lon, lat, alt,
+        f107s=[70], f107as=[70], aps=[[4]*7],
+        geomagnetic_activity=-1,)
+    rho_calme = float(resultat_calme[0, pymsis.Variable.MASS_DENSITY])
+
+    return {"densite_kg_m3": rho, "densite_calme": rho_calme, "alt_km": alt, "date": date}
 
 @app.get("/hp30")
 def hp30(heures: int = 120):
